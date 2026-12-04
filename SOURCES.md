@@ -45,8 +45,8 @@
 - VoodooI2C：VoodooI2C/VoodooI2C
 - AirportMtkWlan：Arxusion/AirportMtkWlan（3 号仓库含竞态修复补丁，见上游仓库 `patches/`）
 - AMDRyzenCPUPowerManagement / SMCAMDProcessor：trulyspinach/SMCAMDProcessor（3 号仓库含空闲模式补丁）
-- AMFIPass 1.4.1：dhinakg/AMFIPass
-- SimpleHDA 1.0.0：laobamac/SimpleHDA
+- AMFIPass 1.4.1：Dortania OpenCore-Legacy-Patcher payloads（dhinakg 独立仓库已 404，2026-12-03 复核）
+- SimpleHDA 1.0.2：laobamac/SimpleHDA（2026-12-03 复核）
 - yt6801-for-macOS（YT6801 DEXT）：MiniYv/yt6801-for-macOS
 - GenSMBIOS：corpnewt/GenSMBIOS
 - AMD 内核补丁：AMD-OSX/AMD_Vanilla

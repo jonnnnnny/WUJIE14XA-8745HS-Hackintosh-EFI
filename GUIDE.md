@@ -35,8 +35,8 @@ BIOS 方面：先确认 Secure Boot 是关的，否则 OpenCore 无法启动。
 | kext | 去哪里下 | 版本 |
 |---|---|---|
 | `PhxBringup.kext` | luuumi-dev/nullarc 的 Releases，`nullarc-v0.4.0-alpha.zip` 里的 `EFI/OC/Kexts/` | 0.4.0-alpha |
-| `AMFIPass.kext` | dhinakg/AMFIPass 的 Releases | 1.4.1 |
-| `SimpleHDA.kext` | laobamac/SimpleHDA 的 Releases | 1.0.0 |
+| `AMFIPass.kext` | Dortania OCLP 仓库 payloads/Kexts/Acidanthera/AMFIPass-v1.4.1-RELEASE.zip（dhinakg 独立仓库已 404） | 1.4.1 |
+| `SimpleHDA.kext` | laobamac/SimpleHDA 的 Releases | 1.0.2 |
 
 只放 kext 文件夹本身（`XXX.kext` 整个文件夹），不要改名，不要只拷里面的单个文件。
 放完核对一遍：`EFI/OC/Kexts/` 里应该出现上面 3 个文件夹。

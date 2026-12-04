@@ -7,13 +7,13 @@
 | kext | 版本 | 去哪里下 | 放哪里 |
 |---|---|---|---|
 | `PhxBringup.kext` | 0.4.0-alpha | luuumi-dev/nullarc → Releases → `nullarc-v0.4.0-alpha.zip` 里的 `EFI/OC/Kexts/` | `EFI/OC/Kexts/PhxBringup.kext` |
-| `AMFIPass.kext` | 1.4.1 | dhinakg/AMFIPass → Releases → `AMFIPass-1.4.1-RELEASE.zip` | `EFI/OC/Kexts/AMFIPass.kext` |
-| `SimpleHDA.kext` | 1.0.0 | laobamac/SimpleHDA → Releases | `EFI/OC/Kexts/SimpleHDA.kext` |
+| `AMFIPass.kext` | 1.4.1 | Dortania OpenCore-Legacy-Patcher 仓库 → `payloads/Kexts/Acidanthera/AMFIPass-v1.4.1-RELEASE.zip`（独立仓库 dhinakg/acidanthera 已 404，2026-12-03 复核） | `EFI/OC/Kexts/AMFIPass.kext` |
+| `SimpleHDA.kext` | 1.0.2 | laobamac/SimpleHDA → Releases → v1.0.2 RELEASE 包（支持 Tahoe 26；1.0.3 为开发预发布不用） | `EFI/OC/Kexts/SimpleHDA.kext` |
 
 链接（以仓库 Releases 页为准，不要用第三方转载）：
 
 - PhxBringup：https://github.com/luuumi-dev/nullarc/releases/tag/v0.4.0-alpha
-- AMFIPass：https://github.com/dhinakg/AMFIPass/releases
+- AMFIPass：https://github.com/dortania/OpenCore-Legacy-Patcher/blob/main/payloads/Kexts/Acidanthera/AMFIPass-v1.4.1-RELEASE.zip （页面点 Download raw file）
 - SimpleHDA：https://github.com/laobamac/SimpleHDA/releases
 
 放完核对：`EFI/OC/Kexts/` 里应该出现上面 3 个文件夹，且每个文件夹里有
