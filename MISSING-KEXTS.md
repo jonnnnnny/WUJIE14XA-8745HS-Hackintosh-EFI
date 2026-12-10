@@ -1,8 +1,36 @@
 # 缺的 3 个 kext
 
 `EFI/OC/config.plist` 的 Kernel Add 里引用了 27 项，其中 3 个 kext
-因许可证原因上游仓库里没有，本仓库也没有。请先下载，放进 `EFI/OC/Kexts/`，
-再拿去启动，否则 OpenCore 会报缺 kext。
+因许可证原因上游仓库里没有，本仓库也没有。请先补齐，再拿去启动，
+否则 OpenCore 会报缺 kext。
+
+## 推荐：跑脚本自动下载（方法照 1 号仓库 mzhsy1 的 assemble-efi.py）
+
+```bash
+python3 assemble-efi.py
+```
+
+脚本只做三件事：按 `components.json` 里记的上游地址下载 ZIP、
+先验整个 ZIP 的 SHA-256、再逐文件验 `Contents/Info.plist` 和
+`Contents/MacOS/` 二进制的 SHA-256，通过了才写进 `EFI/OC/Kexts/`，
+最后对照 `config.plist` 核对 27 项引用都已齐全。
+已存在且哈希对的 kext 会跳过，不会重复下载。
+
+其他用法：
+
+```bash
+python3 assemble-efi.py --verify-only   # 只检查 3 个 kext 在不在、哈希对不对，不下载
+python3 assemble-efi.py --force         # 已存在也重新下载一遍
+python3 assemble-efi.py --zip WUJIE14XA-8745HS-EFI-complete.zip
+                                        # 补齐后把整个仓库打成一个 ZIP，拷到 U 盘用
+```
+
+3 个 ZIP 的 SHA-256 已在 2026-12-10 实测下载核对过，
+见 `components.json`（PhxBringup、AMFIPass 取自 mzhsy1 的 components.json
+并逐项复验；SimpleHDA 1.0.2 是当天从官方 Releases 直下后算的，
+包内自带 SHA256.json 的两项也逐一对上了）。
+
+## 手动下载（不用脚本时按这张表来）
 
 | kext | 版本 | 去哪里下 | 放哪里 |
 |---|---|---|---|

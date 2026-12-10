@@ -30,7 +30,18 @@ BIOS 方面：先确认 Secure Boot 是关的，否则 OpenCore 无法启动。
 ## 1. 补 3 个缺的 kext（先做，否则启动报错）
 
 本仓库的 `EFI/OC/Kexts/` 里有 20 个 kext，`config.plist` 的 Kernel Add 里引用了 27 项，
-其中 3 个因许可证原因上游仓库里没有，必须你自己下载，放进 `EFI/OC/Kexts/`：
+其中 3 个因许可证原因上游仓库里没有，必须补齐再启动。
+
+推荐跑脚本（做法照 1 号仓库 mzhsy1 的 assemble-efi.py + components.json，
+下载后先验 ZIP 的 SHA-256、再逐文件验哈希，通过了才放进 Kexts）：
+
+```bash
+python3 assemble-efi.py
+```
+
+跑完会打印 3 行下载记录和一行 `validate: config.plist references all present`，
+再用 `python3 assemble-efi.py --verify-only` 复核一遍，3 个都显示 OK 才算补齐。
+手动下载见下表和 [MISSING-KEXTS.md](MISSING-KEXTS.md)：
 
 | kext | 去哪里下 | 版本 |
 |---|---|---|

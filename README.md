@@ -45,6 +45,8 @@ Extras-14XA/            14XA 备选文件，默认不启用，见 Extras-14XA/RE
 ACPI-src-15xa-base/     3 号仓库的 SSDT 源码（.dsl）
 GUIDE.md                详细使用指导：从 U 盘试启动，到装到另一块盘，到进系统后装 nullarc
 MISSING-KEXTS.md        缺的 3 个 kext：去哪里下、放哪里、为什么仓库里没有
+assemble-efi.py         自动补 3 个 kext 的脚本（照 1 号仓库 mzhsy1 的下载+验 SHA-256 做法）
+components.json         3 个 kext 的上游地址和 SHA-256（ZIP 整包 + 逐文件）
 SOURCES.md              全部来源、版本、许可证、致谢
 CHECKSUMS.txt           本仓库文件的 SHA-256（EFI 二进制文件以此为准）
 ```
@@ -58,8 +60,9 @@ CHECKSUMS.txt           本仓库文件的 SHA-256（EFI 二进制文件以此�
 - `phxgfxoff=1`、`phxfb2=1`、`phxfb3=1` 只有用 QiRanChenk/nullarc fork 才有效，
   用官方 nullarc 0.4.0 时这三个参数无效果（外接屏、休眠恢复、GFXOFF 断电都不走这条路）。
   详见 GUIDE.md。
-- config 里 Kernel Add 共 27 项，其中 3 个 kext 仓库里没有，必须先补（见 MISSING-KEXTS.md）：
+- config 里 Kernel Add 共 27 项，其中 3 个 kext 仓库里没有，必须先补：
   `PhxBringup.kext`、`AMFIPass.kext`、`SimpleHDA.kext`。
+  推荐跑 `python3 assemble-efi.py` 自动下载并验 SHA-256（见 MISSING-KEXTS.md），
   不补就直接拿去启动，OpenCore 会报缺 kext。
 - 有线网卡 YT6801 不在 EFI 里，它是系统内安装的 DEXT（MiniYv/yt6801-for-macOS），
   boot-arg `dk=0x8001` 已在 config 里，进系统后再装。

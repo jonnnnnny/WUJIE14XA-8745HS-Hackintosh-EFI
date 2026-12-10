@@ -18,6 +18,11 @@
   UTBMap.kext、acpi-source 和 HiDPI 脚本，放在 `Extras-14XA/` 里，默认不启用。
   注意：它的 Wi-Fi 是 AX200，和这台的 MT7922 不一样，**不要**照搬它的无线驱动。
   HiDPI 脚本原作者 bbbbrt，MIT，见 `Extras-14XA/HiDPI/` 里的许可证文件。
+  另外，本仓库的 `assemble-efi.py` + `components.json` 照它的
+  `assemble-efi.py` + `components.json` 做法改写：下载 ZIP 后先验整包 SHA-256，
+  再逐文件验哈希，通过了才写进 `EFI/OC/Kexts/`。PhxBringup、AMFIPass 两项的
+  地址和哈希直接取自它的 `components.json`，并在 2026-12-10 实测下载复验过；
+  SimpleHDA 1.0.2 是同一天从官方 Releases 直下后算的哈希（见 MISSING-KEXTS.md）。
 
 - **oboyoqknuuy29414-bit/wujie14xa-hackintosh**
   https://github.com/oboyoqknuuy29414-bit/wujie14xa-hackintosh
