@@ -14,9 +14,20 @@
 2. **备份现有 EFI。** 如果 Windows 的 ESP 里已有 EFI，先备份出来。
    之后只往 U 盘 EFI 和目标盘 EFI 里写东西，**不要覆盖 Windows 盘的 EFI**。
 3. **准备一个 16GB 以上 U 盘**（做 macOS 安装器 + 试启动 EFI 用），和一台能联网的电脑。
-4. **准备 macOS Tahoe 安装器。** 用一台 Mac（或已装好的黑苹果）从 App Store 下 Tahoe，
-   或用 OpenCore 自带的 `macrecovery.py` 拉恢复镜像。不要用来源不明的完整安装器。
-   本仓库不含 macOS 安装器，只含 EFI。
+4. **准备 macOS Tahoe 安装器。** Windows 上跑本仓库的脚本下在线恢复镜像（约 917MB）：
+
+   ```bash
+   py download-tahoe-image.py
+   ```
+
+   脚本会下 OpenCorePkg 1.0.8、验 SHA-256、只解出 `macrecovery.py`，
+   再用 Tahoe 的 board-id（`Mac-CFF7D910A743CAAF`，必须带 `-os latest`，
+   不带拉到的是 Sequoia）从苹果服务器下 `com.apple.recovery.boot/BaseSystem.dmg`。
+   下完把 U 盘格成 FAT32（GUID），把 `EFI/` 和 `com.apple.recovery.boot/` 拷到 U 盘根目录。
+   注意：在线恢复进安装器后还要联网下完整系统，有线 YT6801 在恢复环境里用不了
+   （DEXT 是进系统后才装），只能指望 MT7922 Wi-Fi；恢复环境没网就改离线路线：
+   有 Mac 时下 `InstallAssistant.pkg`（约 18.4GB）用 `createinstallmedia` 做盘。
+   不要用来源不明的完整安装器。本仓库不含 macOS 安装器，只含 EFI 和下载脚本。
 5. **接受风险。** nullarc 是 alpha，SIP / AMFI 要放宽（config 里 `csr-active-config` 已放宽，
    boot-args 里有 `amfi=0x80 amfi_get_out_of_my_way=0x1`），系统更新可能把 nullarc 的
    Metal 插件删掉（见第 7 节）。不要在这台机器上放唯一一份重要数据。

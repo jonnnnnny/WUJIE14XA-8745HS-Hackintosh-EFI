@@ -46,6 +46,7 @@ ACPI-src-15xa-base/     3 号仓库的 SSDT 源码（.dsl）
 GUIDE.md                详细使用指导：从 U 盘试启动，到装到另一块盘，到进系统后装 nullarc
 MISSING-KEXTS.md        缺的 3 个 kext：去哪里下、放哪里、为什么仓库里没有
 assemble-efi.py         自动补 3 个 kext 的脚本（照 1 号仓库 mzhsy1 的下载+验 SHA-256 做法）
+download-tahoe-image.py 下 Tahoe 在线恢复镜像的脚本（OpenCorePkg macrecovery，约 917MB）
 components.json         3 个 kext 的上游地址和 SHA-256（ZIP 整包 + 逐文件）
 SOURCES.md              全部来源、版本、许可证、致谢
 CHECKSUMS.txt           本仓库文件的 SHA-256（EFI 二进制文件以此为准）
