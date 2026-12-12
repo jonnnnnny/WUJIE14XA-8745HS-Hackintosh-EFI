@@ -44,6 +44,7 @@ Extras-14XA/            14XA 备选文件，默认不启用，见 Extras-14XA/RE
   HiDPI/                1 号仓库的一键 HiDPI 脚本（原作者 bbbbrt，MIT）
 ACPI-src-15xa-base/     3 号仓库的 SSDT 源码（.dsl）
 GUIDE.md                详细使用指导：从 U 盘试启动，到装到另一块盘，到进系统后装 nullarc
+POST-INSTALL.md         安装后验证清单与修改内容：实测状态表、逐项验证、boot-args 恢复、HDMI 外接说明
 MISSING-KEXTS.md        缺的 3 个 kext：去哪里下、放哪里、为什么仓库里没有
 assemble-efi.py         自动补 3 个 kext 的脚本（照 1 号仓库 mzhsy1 的下载+验 SHA-256 做法）
 download-tahoe-image.py 下 Tahoe 在线恢复镜像的脚本（OpenCorePkg macrecovery，约 917MB）

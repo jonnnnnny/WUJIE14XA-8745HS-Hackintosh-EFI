@@ -1,0 +1,182 @@
+# 安装后验证清单与修改内容 — WUJIE14XA 8745HS / 780M
+
+macOS Tahoe 联网安装完成、进入桌面之后，按这份文档逐项验证、逐项修改。
+顺序不要跳：**先关睡眠 → 验基础 → EFI 移到目标盘 → 装 nullarc → 有线网卡 → 其余**。
+每改一处，重启验证一次再改下一处；出问题先退回上一步，不要同时改好几处。
+
+状态口径：`✅` 本机实测通过，`❌` 本机实测不通过，`☐` 还没验。
+只有真机上试过才改状态，不要按上游仓库的说法预填。
+
+---
+
+## 1. 本机实测状态（2026-12-12 更新）
+
+| 日期 | 项目 | 状态 | 备注 |
+|---|---|---|---|
+| 2026-12-12 | 联网安装 macOS Tahoe 到目标盘（`macos_disk`） | ✅ | 在线恢复路线，MT7922 Wi-Fi 完成下载；中途进度约 85%、显示剩余约 3 小时 20 分钟，实际装完进桌面 |
+| 2026-12-12 | HDMI 接外接显示器 | ❌ | 不显示。官方 nullarc 0.4.0 不支持外接屏，属预期，见第 4 节 |
+| — | 扬声器 / 耳机 / 内置麦克风 | ☐ | 声卡是否出声未确认，`alcid=21` 冻结中，见第 5 节 |
+| — | nullarc 显卡接管（`PhxAMDFB`） | ☐ | 未确认装的是官方版还是 fork 版 |
+| — | EFI 移到目标盘、脱离 U 盘启动 | ☐ | |
+| — | YT6801 有线网卡（DEXT） | ☐ | |
+| — | Windows 双系统仍可进 | ☐ | |
+| — | 电池电量 / 充电状态显示 | ☐ | |
+| — | 触控板手势 / 键盘亮度键 | ☐ | |
+| — | 蓝牙、摄像头、USB 口 | ☐ | |
+| — | 内屏原生分辨率 / 刷新率 / HiDPI | ☐ | 同机型记录为 2880×1800 120Hz，以本机“显示器”实际报告为准 |
+| — | 睡眠 / 休眠唤醒 | ☐ | 未配好之前保持禁用，见第 2 节 |
+
+---
+
+## 2. 第一步修改：先关睡眠
+
+睡眠还没配好之前，先禁用，防止合盖或手动睡眠后无法唤醒
+（一次失败的睡眠还可能让 MT7922 失灵，需彻底断电才能恢复）：
+
+```bash
+sudo pmset -a disablesleep 1
+```
+
+验证：`pmset -g | grep SleepDisabled` 显示 `1`。
+配休眠（S4）是后面的事，见第 7 节；在此之前不要合盖测试睡眠。
+
+---
+
+## 3. 基础验证清单
+
+逐项试，试完把结果填回第 1 节的表：
+
+| 项目 | 怎么验 | 通过标准 | 不通过时先查 |
+|---|---|---|---|
+| 系统版本 | 关于本机 | macOS Tahoe 26.x，机型 MacBookPro16,1 | 版本不对先别更新系统，见第 8 节 |
+| 键盘 | 打字、Fn 组合键 | 按键正常 | 亮度键单独记，属 BrightnessKeys 范围 |
+| 触控板 | 移动、点按、双指滚动 | 指针跟手、手势可用 | I2C 触控，查 VoodooI2C 是否加载 |
+| Wi-Fi（MT7922） | 连家里 Wi-Fi，用 30 分钟 | 不掉线、速度可接受 | 不要混装 Intel 无线驱动 |
+| 蓝牙 | 配对耳机或鼠标 | 能配对、能用 | SimpleMtkBt 两件套在 EFI 里 |
+| 电池 | 菜单栏电量、插拔电源 | 电量百分比和充电状态都对 | 电池走 SSDT-BAT/AC0 + SMCBatteryManager；不要启用 Extras-14XA 的 SSDT-WJ14PWR（它故意隐藏电池） |
+| USB | U 盘、鼠标各插一遍 | 能识别 | 记下哪个口不行 |
+| 摄像头 | Photo Booth | 有画面（上游记录可能上下颠倒） | 颠倒属已知问题，先记录 |
+| 扬声器 | 放一段音乐 | 有声、无爆音 | 见第 5 节，先别改 alcid |
+| Windows | 重启选 Windows | 能正常进 Windows | 进不去先查启动顺序，别动 Windows 盘 EFI |
+
+---
+
+## 4. 显示：nullarc 与外接屏
+
+### 4.1 先确认当前状态
+
+关于本机 → 显示器，看写的是哪个：
+
+- `.Display_boot`：固件帧缓冲，CPU 软画，卡顿正常，**外接屏不会亮**。
+- `PhxAMDFB`：nullarc 已接管 780M，内屏应流畅。
+
+### 4.2 修改：恢复 boot-args 并装 nullarc
+
+安装阶段 config 里加了 `-phxbringupoff`、去掉了 amfi 三项。
+进系统后要恢复成日常版（改目标盘那份 config，U 盘那份留作回退）：
+
+| | 安装阶段 | 日常（恢复后） |
+|---|---|---|
+| `-phxbringupoff` | 有 | **去掉** |
+| `amfi=0x80 amfi_get_out_of_my_way=0x1 -amfipassbeta` | 无 | **加回去** |
+
+日常 boot-args 全文（与仓库 config 原样一致）：
+
+```
+keepsyms=1 ipc_control_port_options=0 -nohe -amfipassbeta amfi=0x80 amfi_get_out_of_my_way=0x1 phxdebug=1 alcid=21 ryzenidle=1 dk=0x8001 phxkick=0 wujiexhci=1 phxgfxoff=1 phxfb2=1 phxfb3=1
+```
+
+然后下官方 `nullarc-v0.4.0-alpha.zip`，按其 `docs/INSTALL.md` 装系统内组件
+（一般 `sudo ./install.sh --windowserver`，装完按提示重启两次）。
+`PhxBringup.kext` 已在 EFI 里，不要重复放。
+
+验证：显示器变 `PhxAMDFB`、界面流畅、Safari 不被杀、无频繁 panic。
+若接管后进程被杀或 panic，先退回固件帧缓冲，不要硬扛。
+
+### 4.3 HDMI 外接屏（本机实测不显示）
+
+- 官方 nullarc 0.4.0 只点内屏，HDMI / USB-C 外接还没做，不显示是预期，不是线的问题。
+- 要外接：换 3 号作者 QiRanChenk 的 fork 版 nullarc（`hdmi-fb2` 分支）
+  \+ 其仓库 `tools/hdmi` 的 `hdmid` 服务。boot-args 里 `phxfb2=1 phxfb3=1` 已在，
+  在官方版上无效，换 fork 后才生效。
+- 像素时钟上限 340 MHz：4K60 不行，4K30 / 2560×1440 60Hz 这类可以。
+- 官方版与 fork 版**不要混装**，要换整套换；换之前备份当前能用的 EFI 和 nullarc 安装状态。
+- 便宜的排查先做：显示器输入源切到对应 HDMI 口、同一根线在 Windows 下能亮。
+
+---
+
+## 5. 声卡：先测，再决定改不改
+
+当前配置：`alcid=21` + SimpleHDA 1.0.2（按 Conexant SN6140 配的）。
+本机声卡在 Windows 里叫 Senary Audio，具体 codec 还没核实，**alcid 冻结在 21**。
+
+验证顺序：扬声器 → 耳机孔 → 内置麦克风（麦克风可能走 AMD ACP、无驱动，不可用属已知可能）。
+
+- 扬声器有声：冻结解除，alcid 保持 21，不用再查。
+- 没声：不要逐个试 layout-id。先回 Windows 采集硬件 ID
+  （设备管理器 → Senary Audio → 属性 → 详细信息 → 硬件 ID，
+  记 `VEN_14F1&DEV_` 后四位），拿到 DEV 再决定：
+  DEV 是 `1F87`（SN6140）说明方向对、查 SimpleHDA 加载；
+  是别的型号则 21 不适用，备选是 1 号仓库的 VoodooHDA_BL 3.7.1
+  （通用直驱，可能出声，音质和切换弱于 AppleALC 路线）。
+
+---
+
+## 6. 修改：EFI 移到目标盘（脱离 U 盘）+ 有线网卡
+
+### 6.1 EFI 移到目标盘
+
+1. `diskutil list` 确认目标盘（macOS 那块 1TB）和它的 EFI 分区，
+   **不要碰 Windows 盘的 EFI 分区**。
+2. 挂载目标盘 EFI 分区和 U 盘 EFI 分区，把 U 盘里那份 `EFI` 文件夹
+   （含已填三码和改过的 config）整个拷过去。
+   **不要从 GitHub 重新下载覆盖**，会丢三码和 boot-args 修改。
+3. 目标盘那份 config 按第 4.2 节恢复日常 boot-args；U 盘那份原样保留当回退。
+4. BIOS 启动顺序把目标盘排第一，拔 U 盘重启，
+   验证能进 OpenCore 菜单并选 macOS、也能选 Windows。
+5. U 盘留着别格；改目标盘 EFI 前先备份一份到别处。
+
+### 6.2 YT6801 有线网卡
+
+装 MiniYv/yt6801-for-macOS 的 DEXT，在系统设置 → 隐私与安全性里允许驱动扩展，重启。
+boot-arg `dk=0x8001` 已在 config 里，不要删。
+验证：插网线后系统设置 → 网络里出现有线连接、能拿到 IP。
+（恢复/安装环境里有线用不了是正常的，DEXT 是进系统后才装的。）
+
+---
+
+## 7. 后续修改（显卡接管稳定后再做）
+
+- **HiDPI**：先看“显示器”实际报的原生分辨率和刷新率，再用
+  `Extras-14XA/HiDPI/` 的脚本按本机实际档位开（同机型记录 2880×1800，
+  推荐缩放 1920×1200）；不要照搬 15XA 的 2560×1600 档位。
+  fork 版 nullarc 的 `scaled-modes` 分支是另一条路，两条不要同时上。
+- **休眠（S4）**：这台固件没有可用 S3，只能休眠。需要 fork 版 nullarc
+  （`hibernate-resume` 分支）+ `WujieSleepPolicy.kext`（已在 EFI）+ 3 号仓库
+  `tools/phxwake`，再执行
+  `sudo pmset -a hibernatemode 25 standby 0 autopoweroff 0 powernap 0 disablesleep 0`。
+  没配齐之前保持第 2 节的禁用状态。唤醒按电源键。
+- **外接屏**：见第 4.3 节，换 fork 整套。
+
+---
+
+## 8. 系统更新与备份纪律
+
+- **macOS 先别更新。** 更新会重建组件、删掉 nullarc 的 Metal 插件（PhxGPU），
+  表现为 Metal 设备数为 0、WindowServer 连崩后退回固件帧缓冲。
+  要更新先备份 EFI，并准备按 3 号仓库 `tools/phxboot` 的自动恢复补丁处理。
+- 每次改 config / kext 前备份当前能用的 EFI，备份里含三码，**不要提交到 GitHub**。
+- 日常不要加 `debug=0x100`（panic 后黑屏全核空转耗电），跑码排查时再加。
+- nullarc 是 alpha：不要在这台上放唯一一份重要数据。
+
+---
+
+## 9. 验证结果记录模板
+
+每验完一项，在第 1 节表格改状态，并在这里补一行：
+
+```
+日期 / 项目 / 结果（✅/❌）/ 当时配置（官方或 fork nullarc、boot-args 是否已恢复）/ 备注
+2026-12-12 / 联网安装进桌面 / ✅ / 在线恢复，MT7922 下载 / 中途显示剩余约 3 小时 20 分钟
+2026-12-12 / HDMI 外接 / ❌ / 待确认官方或 fork / 官方版预期不支持
+```
