@@ -186,3 +186,18 @@ boot-arg `dk=0x8001` 已在 config 里，不要删。
 
 2026-12-13 / nullarc 接管 / ✅ / boot-args 缺 amfi 三件套时 PhxAMDFB 武装后 WindowServer 在 CoreDisplay_CreateDisplayForCGXDisplayDevice 连崩 3 次、fail-safe 关接管重启（09:04、10:20、10:26 三次复现，重置 windowserver 显示配置无效）；恢复 `-amfipassbeta amfi=0x80 amfi_get_out_of_my_way=0x1` 并重新武装 phxboot-m2 + nvram phxfb-boot=1 后，10:34 boot panel:1、WindowServer pid 204 frames 3264、已武装下次 boot。教训：amfi 三件套是 nullarc 日常必需，不要去掉。
 2026-12-13 / HiDPI 系统档位 / ❌ / PhxAMDFB 接管后系统设置仍只有 2880×1800 / 下一步 BetterDisplay 自定义缩放分辨率 1920×1200+1440×900（免费版可用，Apply 需管理员授权+重启）
+
+## 10. EFI 配置审查（2026-12-13，对照本机硬件）
+
+当前 config 与仓库版差异：boot-args 无 `phxgfxoff=1`（fork 休眠专用，官方版无效，不加）、
+csr `7f0b0000`（比仓库多 unapproved kexts + executable policy override，PhxAccel AuxKC 可能依赖，不收紧）、
+OpenCanopy 禁用+文本 picker（一致，保持）、Misc Boot Timeout 0（picker 无限等待，可改 3–5 秒）、
+LauncherOption Short。
+
+优化候选（按优先级，一次只改一处）：
+1. 安全小改：Misc Boot Timeout 0 → 5，避免开机停在 picker。
+2. 待验证再定：电池（15XA 的 SSDT-BAT/AC0 在 14XA 是否准）、USB 口（无 UTBMap，靠 SSDT-EC-USBX+XhciKick/Intx；Extras-14XA 的 UTBMap 是候选）、亮度键、声卡（alcid=21 冻结；DeviceProperties 里 layout-id 7 与 alcid 并存，alcid 优先，属冗余）。
+3. 上游建议：nullarc 推荐加 SSDT-ALIB.aml 防 USB-C 电源事件 ACPI 卡死，本机 EFI 暂无，可评估添加。
+4. BIOS：780M 报 512MB 显存，查 UMA Frame Buffer Size 能否调大（2GB/4GB），对 nullarc VRAM 池可能有帮助，改前记录原值。
+5. 不要动：amfi 三件套（去掉必崩，见记录）、dk=0x8001、DisableLinkeditJettison、DummyPowerManagement+AMDRyzenCPUPM 组合。
+6. 稳定后可选：去掉 phxdebug=1 减少日志；SecureBootModel/ScanPolicy 收紧收益低风险高，不建议。
