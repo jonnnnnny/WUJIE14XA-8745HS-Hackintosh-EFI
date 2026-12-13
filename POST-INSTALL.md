@@ -23,7 +23,7 @@ macOS Tahoe 联网安装完成、进入桌面之后，按这份文档逐项验�
 | — | 电池电量 / 充电状态显示 | ☐ | |
 | — | 触控板手势 / 键盘亮度键 | ☐ | |
 | — | 蓝牙、摄像头、USB 口 | ☐ | |
-| 2026-12-12 | 内屏分辨率 | ✅ | 分辨率正常，但 HiDPI 缩放未开、字体很小；2026-12-13 设备报告：2880×1800、scale_factor 1；接管后显示为内建显示器；系统设置仍只有 2880×1800 一档（勾显示所有分辨率也无缩放档），HiDPI 走 BetterDisplay 自定义缩放分辨率 |
+| 2026-12-12 | 内屏分辨率 | ✅ | 分辨率正常，但 HiDPI 缩放未开、字体很小；2026-12-13 设备报告：2880×1800、scale_factor 1；接管后显示为内建显示器；系统设置仍只有 2880×1800 一档（勾显示所有分辨率也无缩放档），BetterDisplay 自定义缩放已加（1920×1200 不可用、1440×900 显示 HiDPI 可用）但切换后跳回 2880×1800，官方 nullarc 帧缓冲只暴露原生模式；亮度可调 |
 | — | 睡眠 / 休眠唤醒 | ☐ | 未配好之前保持禁用，见第 2 节 |
 
 ---
@@ -201,3 +201,4 @@ LauncherOption Short。
 4. BIOS：780M 报 512MB 显存，查 UMA Frame Buffer Size 能否调大（2GB/4GB），对 nullarc VRAM 池可能有帮助，改前记录原值。
 5. 不要动：amfi 三件套（去掉必崩，见记录）、dk=0x8001、DisableLinkeditJettison、DummyPowerManagement+AMDRyzenCPUPM 组合。
 6. 稳定后可选：去掉 phxdebug=1 减少日志；SecureBootModel/ScanPolicy 收紧收益低风险高，不建议。
+2026-12-13 / HiDPI 切换 / ❌ / BetterDisplay 选 1440×900 后跳回 2880×1800 scale 1，亮度可调 / 下一步 fork scaled-modes 或虚拟屏镜像或保持原生调字体
