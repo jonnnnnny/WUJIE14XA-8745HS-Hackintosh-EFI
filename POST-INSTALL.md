@@ -18,12 +18,12 @@ macOS Tahoe 联网安装完成、进入桌面之后，按这份文档逐项验�
 | — | 扬声器 / 耳机 / 内置麦克风 | ☐ | 声卡是否出声未确认，`alcid=21` 冻结中，见第 5 节 |
 | 2026-12-13 | nullarc 显卡接管 | ✅ | 恢复 amfi 三件套后 10:34 boot：`PhxAMDFB on the panel: 1`，WindowServer frames 3264，显示为内建显示器；缺 amfi 时 WindowServer 连崩、fail-safe 退回固件帧缓冲（见记录） |
 | — | EFI 移到目标盘、脱离 U 盘启动 | ☐ | |
-| — | YT6801 有线网卡（DEXT） | ☐ | |
+| 2026-12-13 | YT6801 有线网卡（DEXT） | ☐ | /Library/DriverExtensions 为空，DEXT 未装；安装包 YT6801-Installer-1.0.13.dmg 在 Downloads |
 | — | Windows 双系统仍可进 | ☐ | |
 | — | 电池电量 / 充电状态显示 | ☐ | |
 | — | 触控板手势 / 键盘亮度键 | ☐ | |
 | — | 蓝牙、摄像头、USB 口 | ☐ | |
-| 2026-12-12 | 内屏分辨率 | ✅ | 分辨率正常，但 HiDPI 缩放未开、字体很小；2026-12-13 设备报告：2880×1800、scale_factor 1；接管后显示为内建显示器，HiDPI 档待开 |
+| 2026-12-12 | 内屏分辨率 | ✅ | 分辨率正常，但 HiDPI 缩放未开、字体很小；2026-12-13 设备报告：2880×1800、scale_factor 1；接管后显示为内建显示器；系统设置仍只有 2880×1800 一档（勾显示所有分辨率也无缩放档），HiDPI 走 BetterDisplay 自定义缩放分辨率 |
 | — | 睡眠 / 休眠唤醒 | ☐ | 未配好之前保持禁用，见第 2 节 |
 
 ---
@@ -185,3 +185,4 @@ boot-arg `dk=0x8001` 已在 config 里，不要删。
 2026-12-13 / 设备与 EFI 核对（Muse Mac 版配对后只读检查）/ ⚠️ / macOS 26.7.3（25G342）x86_64、MacBookPro16,1；/Volumes/EFI 已挂载，23 个 kext 齐（含 AMFIPass/PhxBringup/SimpleHDA），Kernel Add 27 项全启用，ACPI 4 项全启用，SMBIOS 四项已填（值不记录）；boot-args 无 -phxbringupoff，但也无 amfi 三项与 phxgfxoff=1，与仓库日常版有差异，csr-active-config 7f0b0000（仓库 7f080000）；OpenCanopy 已禁用。此检查不能证明 EFI 在内置盘或能脱离 U 盘启动。
 
 2026-12-13 / nullarc 接管 / ✅ / boot-args 缺 amfi 三件套时 PhxAMDFB 武装后 WindowServer 在 CoreDisplay_CreateDisplayForCGXDisplayDevice 连崩 3 次、fail-safe 关接管重启（09:04、10:20、10:26 三次复现，重置 windowserver 显示配置无效）；恢复 `-amfipassbeta amfi=0x80 amfi_get_out_of_my_way=0x1` 并重新武装 phxboot-m2 + nvram phxfb-boot=1 后，10:34 boot panel:1、WindowServer pid 204 frames 3264、已武装下次 boot。教训：amfi 三件套是 nullarc 日常必需，不要去掉。
+2026-12-13 / HiDPI 系统档位 / ❌ / PhxAMDFB 接管后系统设置仍只有 2880×1800 / 下一步 BetterDisplay 自定义缩放分辨率 1920×1200+1440×900（免费版可用，Apply 需管理员授权+重启）
