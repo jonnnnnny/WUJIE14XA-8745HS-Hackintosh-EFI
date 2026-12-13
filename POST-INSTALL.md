@@ -204,3 +204,23 @@ LauncherOption Short。
 2026-12-13 / HiDPI 切换 / ❌ / BetterDisplay 选 1440×900 后跳回 2880×1800 scale 1，亮度可调 / 下一步 fork scaled-modes 或虚拟屏镜像或保持原生调字体
 2026-12-13 / HiDPI fork / ✅ / scaled-modes PhxAccel 编译替换后接管 panel:1，1920×1200 scale2 生效 / 观察稳定性，HDMI 仍需 hdmi-fb2
 2026-12-13 / HiDPI fork 花屏 / ❌ / 1920×1200 实际画面平铺错位花屏，纠正上一条成功记录 / 回退官方 PhxAccel + 清 WindowServer 显示配置
+
+## 11. 2026-12-13 实测日志（修复与问题）
+
+### 已修复 / 已验证
+- nullarc 接管失效：根源 boot-args 缺 amfi 三件套（01:03 被移除），09:04 起 WindowServer 连崩、fail-safe 退回固件帧缓冲；10:34 恢复三件套后 panel:1 接管成功，内建显示器 2880×1800@120Hz Metal 3。教训：amfi 三件套日常必需，勿删。
+- 睡眠：`sudo pmset -a disablesleep 1` 已生效（SleepDisabled 1）。
+- 电池：82% 充电中，15XA 的 SSDT-BAT/AC0 在 14XA 有效。
+- 声卡：内建输出（扬声器）+ 内建麦克风设备存在，AppleALC 1.9.9 + SimpleHDA 1.0.2 已加载，alcid=21；实际出声未确认，DEV 未取。
+- 蓝牙：已开。亮度：可调。
+- BetterDisplay v5.3.3 已装；自定义缩放 1440×900 显示 HiDPI 可用、1920×1200 不可用，但官方 nullarc 只暴露原生模式，切换跳回 2880×1800。
+
+### 未修复 / 问题
+- HiDPI：切 QiRanChenk scaled-modes fork（只换 PhxAccel，e0e4287）后出现 2880/1920/1440 三档，1920×1200 逻辑 scale 2 但实际花屏（画面平铺错位，scaler 步长不对）。远程切不回原生，机器一度离线；用户决定暂不修复。回退路径：Recovery 删 WindowServer 显示配置重启回原生，或系统内跑桌面 revert-official.sh 恢复官方 PhxAccel（备份 nullarc-backup-20261213-155132）。回退 EFI 无效（PhxAccel 在系统 AuxKC、显示模式在 WindowServer 配置）。
+- HDMI 外接：官方 nullarc 不支持，需 fork hdmi-fb2 + tools/hdmi，未做。
+- YT6801 有线：DEXT 未装（/Library/DriverExtensions 空），安装包在 Downloads。
+- WindowServer 14:04 崩溃一次致重启；稳定性待观察。
+- 待验：扬声器出声、USB 口、亮度键、脱 U 盘启动、Windows 双启动、摄像头。
+
+### 后续跟踪
+- 持续跟踪社区 nullarc（luuumi-dev 上游、QiRanChenk fork 各分支）与 780M 黑苹果进展，重点：scaled-modes 花屏修复、hdmi-fb2、VCN 硬解、睡眠/休眠、官方 HiDPI 模式。
