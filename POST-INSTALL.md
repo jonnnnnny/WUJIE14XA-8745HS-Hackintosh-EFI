@@ -16,14 +16,14 @@ macOS Tahoe 联网安装完成、进入桌面之后，按这份文档逐项验�
 | 2026-12-12 | 联网安装 macOS Tahoe 到目标盘（`macos_disk`） | ✅ | 在线恢复路线，MT7922 Wi-Fi 完成下载；中途进度约 85%、显示剩余约 3 小时 20 分钟，实际装完进桌面 |
 | 2026-12-12 | HDMI 接外接显示器 | ❌ | 不显示。官方 nullarc 0.4.0 不支持外接屏，属预期，见第 4 节 |
 | — | 扬声器 / 耳机 / 内置麦克风 | ☐ | 声卡是否出声未确认，`alcid=21` 冻结中，见第 5 节 |
-| 2026-12-13 | nullarc 系统组件 | ⚠️ | `local.phxboot` LaunchDaemon 已装（`/Users/Shared/gpu/phxboot.sh`）；显卡是否接管（`PhxAMDFB`）未确认，官方/fork 未确认 |
+| 2026-12-13 | nullarc 显卡接管 | ✅ | 恢复 amfi 三件套后 10:34 boot：`PhxAMDFB on the panel: 1`，WindowServer frames 3264，显示为内建显示器；缺 amfi 时 WindowServer 连崩、fail-safe 退回固件帧缓冲（见记录） |
 | — | EFI 移到目标盘、脱离 U 盘启动 | ☐ | |
 | — | YT6801 有线网卡（DEXT） | ☐ | |
 | — | Windows 双系统仍可进 | ☐ | |
 | — | 电池电量 / 充电状态显示 | ☐ | |
 | — | 触控板手势 / 键盘亮度键 | ☐ | |
 | — | 蓝牙、摄像头、USB 口 | ☐ | |
-| 2026-12-12 | 内屏分辨率 | ✅ | 分辨率正常，但 HiDPI 缩放未开、字体很小；2026-12-13 设备报告：2880×1800、scale_factor 1、Unknown Display |
+| 2026-12-12 | 内屏分辨率 | ✅ | 分辨率正常，但 HiDPI 缩放未开、字体很小；2026-12-13 设备报告：2880×1800、scale_factor 1；接管后显示为内建显示器，HiDPI 档待开 |
 | — | 睡眠 / 休眠唤醒 | ☐ | 未配好之前保持禁用，见第 2 节 |
 
 ---
@@ -183,3 +183,5 @@ boot-arg `dk=0x8001` 已在 config 里，不要删。
 ```
 
 2026-12-13 / 设备与 EFI 核对（Muse Mac 版配对后只读检查）/ ⚠️ / macOS 26.7.3（25G342）x86_64、MacBookPro16,1；/Volumes/EFI 已挂载，23 个 kext 齐（含 AMFIPass/PhxBringup/SimpleHDA），Kernel Add 27 项全启用，ACPI 4 项全启用，SMBIOS 四项已填（值不记录）；boot-args 无 -phxbringupoff，但也无 amfi 三项与 phxgfxoff=1，与仓库日常版有差异，csr-active-config 7f0b0000（仓库 7f080000）；OpenCanopy 已禁用。此检查不能证明 EFI 在内置盘或能脱离 U 盘启动。
+
+2026-12-13 / nullarc 接管 / ✅ / boot-args 缺 amfi 三件套时 PhxAMDFB 武装后 WindowServer 在 CoreDisplay_CreateDisplayForCGXDisplayDevice 连崩 3 次、fail-safe 关接管重启（09:04、10:20、10:26 三次复现，重置 windowserver 显示配置无效）；恢复 `-amfipassbeta amfi=0x80 amfi_get_out_of_my_way=0x1` 并重新武装 phxboot-m2 + nvram phxfb-boot=1 后，10:34 boot panel:1、WindowServer pid 204 frames 3264、已武装下次 boot。教训：amfi 三件套是 nullarc 日常必需，不要去掉。
